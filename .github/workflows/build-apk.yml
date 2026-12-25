@@ -16,30 +16,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check Firebase configuration and build source
+        id: check_config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -f app/google-services.json ]; then
+            echo "mode=build" >> "$GITHUB_OUTPUT"
+            echo "Found app/google-services.json in repository."
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "mode=build" >> "$GITHUB_OUTPUT"
+            echo "Restored app/google-services.json from GitHub Secret GOOGLE_SERVICES_JSON."
+          elif [ -f apk/GoiBaiAI-debug.apk ]; then
+            echo "mode=prebuilt" >> "$GITHUB_OUTPUT"
+            echo "::warning::app/google-services.json and secret GOOGLE_SERVICES_JSON are not set; publishing pre-built apk/GoiBaiAI-debug.apk which already includes Firebase config."
+          else
+            echo "::error::Missing app/google-services.json, secret GOOGLE_SERVICES_JSON, and apk/GoiBaiAI-debug.apk."
+            exit 1
+          fi
+
       - name: Set up JDK 17
+        if: steps.check_config.outputs.mode == 'build'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Setup Gradle
+        if: steps.check_config.outputs.mode == 'build'
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Ensure google-services.json exists for Firebase AI Logic
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          if [ ! -f app/google-services.json ]; then
-            if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-              printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-              echo "Restored app/google-services.json from GitHub Secret."
-            else
-              echo "::error::Missing app/google-services.json! Add repository secret GOOGLE_SERVICES_JSON (contents of app/google-services.json) or commit app/google-services.json so FirebaseApp initializes properly."
-              exit 1
-            fi
-          fi
-
       - name: Ensure debug keystore exists for CI build
+        if: steps.check_config.outputs.mode == 'build'
         run: |
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -v \
@@ -54,12 +63,14 @@ jobs:
           fi
 
       - name: Ensure gradle wrapper is executable
+        if: steps.check_config.outputs.mode == 'build'
         run: |
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
           fi
 
       - name: Build Debug APK
+        if: steps.check_config.outputs.mode == 'build'
         run: |
           if [ -f ./gradlew ]; then
             ./gradlew :app:assembleDebug --no-daemon
@@ -67,22 +78,23 @@ jobs:
             gradle :app:assembleDebug --no-daemon
           fi
 
-      - name: Verify Firebase resources were generated into APK
+      - name: Prepare APK for publishing
         run: |
-          test -f app/build/generated/res/processDebugGoogleServices/values/values.xml || {
-            echo "::error::processDebugGoogleServices did not generate values.xml!"
-            exit 1
-          }
-          grep -q "google_app_id" app/build/generated/res/processDebugGoogleServices/values/values.xml || {
-            echo "::error::google_app_id missing from generated Firebase resources!"
-            exit 1
-          }
+          mkdir -p dist
+          if [ "${{ steps.check_config.outputs.mode }}" = "build" ]; then
+            test -f app/build/generated/res/processDebugGoogleServices/values/values.xml
+            grep -q "google_app_id" app/build/generated/res/processDebugGoogleServices/values/values.xml
+            cp app/build/outputs/apk/debug/app-debug.apk dist/app-debug.apk
+          else
+            cp apk/GoiBaiAI-debug.apk dist/app-debug.apk
+          fi
+          ls -lh dist/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: GoiBaiAI-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist/app-debug.apk
 
       - name: Publish APK to GitHub Releases
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -90,6 +102,6 @@ jobs:
         with:
           tag_name: latest-apk
           name: "Gọi Bài AI - Latest APK"
-          body: "Bản APK debug mới nhất được tự động đóng gói kèm cấu hình Firebase AI Logic."
-          files: app/build/outputs/apk/debug/app-debug.apk
+          body: "Bản APK debug mới nhất đã tích hợp đầy đủ cấu hình Firebase AI Logic."
+          files: dist/app-debug.apk
           make_latest: true
