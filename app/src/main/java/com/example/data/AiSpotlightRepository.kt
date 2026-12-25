@@ -152,7 +152,19 @@ class AiSpotlightRepository {
         return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
     }
 
+    private fun ensureFirebaseReady() {
+        val apps = runCatching { com.google.firebase.FirebaseApp.getApps(com.google.firebase.FirebaseApp.getInstance().applicationContext) }
+        if (apps.isFailure) {
+            throw IllegalStateException(
+                "Bản APK này thiếu cấu hình Firebase (google-services.json). " +
+                    "Vui lòng cài file apk/GoiBaiAI-debug.apk hoặc xuất APK trực tiếp từ AI Studio, " +
+                    "hoặc thêm secret GOOGLE_SERVICES_JSON trong GitHub Actions."
+            )
+        }
+    }
+
     suspend fun detectPeople(bitmap: Bitmap, subject: String): DetectionResult {
+        ensureFirebaseReady()
         val userPrompt = content {
             image(bitmap)
             text(
@@ -187,6 +199,7 @@ class AiSpotlightRepository {
         studentLabel: String,
         onStreamingText: (String) -> Unit
     ): String {
+        ensureFirebaseReady()
         val prompt = """
             Bạn là giáo viên vui tính tại Việt Nam. Hãy tạo ĐÚNG 1 câu hỏi khởi động hoặc câu đố nhanh cực ngắn (tối đa 25 từ) phù hợp môn "$subject" để gọi "$studentLabel" trả lời ngay.
             Không chào hỏi dài dòng, không đánh số, chỉ trả về nội dung câu hỏi.
