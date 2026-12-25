@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">Gọi Bài AI</string>
+
+    <!-- Navigation -->
+    <string name="nav_camera">Quét AI</string>
+    <string name="nav_history">Lịch sử</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Camera Screen -->
+    <string name="camera_permission_title">Sẵn sàng gọi bài bằng AI</string>
+    <string name="camera_permission_desc">Hướng camera về phía lớp học để AI nhận diện các bạn trong khung hình và chọn ngẫu nhiên cực công bằng.</string>
+    <string name="camera_permission_action">Mở Camera</string>
+    <string name="camera_permission_settings">Mở Cài đặt quyền</string>
+    <string name="camera_pick_gallery">Chọn ảnh có sẵn</string>
+    <string name="camera_shutter_cd">Chụp và gọi ngẫu nhiên</string>
+    <string name="camera_flip_cd">Đổi camera trước hoặc sau</string>
+    <string name="camera_flash_cd">Bật hoặc tắt đèn flash</string>
+    <string name="camera_gallery_cd">Chọn ảnh lớp học từ thư viện</string>
+    <string name="camera_hint_live">Hướng camera vào lớp học rồi nhấn nút chụp</string>
+    <string name="camera_analyzing_title">AI đang quét khung hình…</string>
+    <string name="camera_analyzing_desc">Đang tìm vị trí các bạn trong ảnh để gọi ngẫu nhiên</string>
+    <string name="camera_roulette_title">Đang chọn ngẫu nhiên…</string>
+
+    <!-- Pick Modes -->
+    <string name="mode_single">1 người</string>
+    <string name="mode_pair">Cặp 2 người</string>
+    <string name="mode_no_repeat">Không trùng lượt</string>
+    <string name="mode_all_random">Ngẫu nhiên</string>
+
+    <!-- Result Sheet -->
+    <string name="result_picked_badge">ĐÃ CHỌN TRẢ BÀI</string>
+    <string name="result_pair_badge">CẶP ĐÔI TRẢ BÀI</string>
+    <string name="result_reroll">Chọn lại</string>
+    <string name="result_new_photo">Chụp mới</string>
+    <string name="result_save">Lưu lịch sử</string>
+    <string name="result_saved">Đã lưu</string>
+    <string name="result_reset_round">Đặt lại vòng</string>
+    <string name="result_warmup_btn">Gợi ý câu hỏi khởi động</string>
+    <string name="result_warmup_loading">Đang tạo câu hỏi…</string>
+    <string name="result_timer_start">Bắt đầu đếm giờ</string>
+    <string name="result_timer_pause">Tạm dừng</string>
+    <string name="result_timer_reset">Đặt lại</string>
+    <string name="result_note_hint">Tên học sinh / Ghi chú (tùy chọn)</string>
+    <string name="result_tap_tip">Chạm trực tiếp vào khung số trên ảnh để chọn tay</string>
+    <string name="result_round_progress">Đã gọi %1$d/%2$d bạn trong ảnh này</string>
+
+    <!-- Statuses -->
+    <string name="status_answered">Đã trả bài</string>
+    <string name="status_bonus">Điểm cộng</string>
+    <string name="status_absent">Vắng / Miễn</string>
+    <string name="status_pending">Chờ trả bài</string>
+
+    <!-- Errors -->
+    <string name="error_no_people">AI chưa phát hiện rõ ai trong ảnh. Hãy chụp gần hơn, đủ sáng hơn hoặc thử chọn ảnh khác.</string>
+    <string name="error_retry">Thử lại</string>
+    <string name="error_timeout">Quá thời gian kết nối AI. Vui lòng kiểm tra mạng và thử lại.</string>
+
+    <!-- History -->
+    <string name="history_title">Lịch sử gọi bài</string>
+    <string name="history_search_hint">Tìm tên, vị trí, môn học…</string>
+    <string name="history_empty_title">Chưa có lượt gọi bài nào</string>
+    <string name="history_empty_desc">Quay lại mục Quét AI để chụp ảnh lớp học và lưu lại các lượt trả bài.</string>
+    <string name="history_empty_cta">Mở Quét AI ngay</string>
+    <string name="history_clear_all">Xóa tất cả</string>
+    <string name="history_clear_confirm_title">Xóa toàn bộ lịch sử?</string>
+    <string name="history_clear_confirm_desc">Hành động này sẽ xóa vĩnh viễn tất cả bản ghi và ảnh đại diện đã lưu trên máy.</string>
+    <string name="history_stat_total">Tổng lượt</string>
+    <string name="history_stat_answered">Đã trả bài</string>
+    <string name="history_stat_bonus">Điểm cộng</string>
+    <string name="history_filter_all">Tất cả</string>
+    <string name="history_delete_cd">Xóa bản ghi</string>
+    <string name="history_edit_title">Cập nhật lượt trả bài</string>
+    <string name="cancel">Hủy</string>
+    <string name="confirm">Xác nhận</string>
+    <string name="save">Lưu</string>
+    <string name="delete">Xóa</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Cài đặt lớp học</string>
+    <string name="settings_section_class">Thông tin buổi học</string>
+    <string name="settings_class_name">Tên lớp / Nhóm</string>
+    <string name="settings_class_placeholder">Ví dụ: Lớp 10A2</string>
+    <string name="settings_subject">Môn học mặc định</string>
+    <string name="settings_section_picker">Chế độ gọi bài</string>
+    <string name="settings_pick_mode">Số người gọi mỗi lượt</string>
+    <string name="settings_no_repeat_title">Không lặp lại trong cùng ảnh</string>
+    <string name="settings_no_repeat_desc">Mỗi bạn trong ảnh chỉ được gọi một lần cho tới khi hết vòng</string>
+    <string name="settings_roulette_title">Hiệu ứng quay Spotlight</string>
+    <string name="settings_roulette_desc">Khung sáng chạy vòng qua các bạn trước khi dừng ở người được chọn</string>
+    <string name="settings_haptic_title">Rung phản hồi</string>
+    <string name="settings_haptic_desc">Rung nhẹ mỗi lần khung chuyển người và rung mạnh khi chốt</string>
+    <string name="settings_auto_question_title">Tự gợi ý câu hỏi khởi động</string>
+    <string name="settings_auto_question_desc">AI tự tạo một câu hỏi vui ngắn theo môn học sau khi chọn xong</string>
+    <string name="settings_timer_label">Thời gian đếm ngược trả bài</string>
+    <string name="settings_section_privacy">Quyền riêng tư</string>
+    <string name="settings_privacy_body">Ảnh chụp từ camera chỉ được dùng tạm thời để AI nhận diện vị trí và chọn người trả bài ngẫu nhiên. Dữ liệu lịch sử và ảnh đại diện cắt nhỏ chỉ lưu cục bộ trên thiết bị của bạn và có thể xóa bất cứ lúc nào.</string>
+</resources>

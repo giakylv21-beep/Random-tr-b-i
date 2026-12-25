@@ -1,0 +1,6 @@
+{
+  "name": "Gọi Bài AI",
+  "description": "Ứng dụng gọi người trả bài ngẫu nhiên bằng camera và trí tuệ nhân tạo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
