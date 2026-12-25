@@ -55,6 +55,47 @@ object BitmapUtils {
             downscaleIfNeeded(rotated, MAX_ANALYSIS_EDGE_PX)
         }
 
+    fun decodeCameraJpegWithExif(
+        bytes: ByteArray,
+        fallbackRotationDegrees: Int,
+        mirrorHorizontal: Boolean
+    ): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val maxDim = max(bounds.outWidth, bounds.outHeight)
+        if (maxDim <= 0) return null
+
+        var sampleSize = 1
+        while (maxDim / (sampleSize * 2) >= MAX_ANALYSIS_EDGE_PX) {
+            sampleSize *= 2
+        }
+
+        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOpts) ?: return null
+
+        val exifOrientation = runCatching {
+            ExifInterface(java.io.ByteArrayInputStream(bytes)).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_UNDEFINED
+            )
+        }.getOrDefault(ExifInterface.ORIENTATION_UNDEFINED)
+
+        val rotationDegrees = when (exifOrientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            ExifInterface.ORIENTATION_NORMAL -> 0
+            else -> fallbackRotationDegrees
+        }
+
+        return rotateAndMirror(decoded, rotationDegrees, mirrorHorizontal)
+    }
+
+    fun rotate90Clockwise(bitmap: Bitmap): Bitmap {
+        val matrix = Matrix().apply { postRotate(90f) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
+
     fun rotateAndMirror(bitmap: Bitmap, rotationDegrees: Int, mirrorHorizontal: Boolean): Bitmap {
         if (rotationDegrees == 0 && !mirrorHorizontal) return downscaleIfNeeded(bitmap, MAX_ANALYSIS_EDGE_PX)
         val matrix = Matrix().apply {

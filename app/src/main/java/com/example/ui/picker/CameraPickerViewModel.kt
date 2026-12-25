@@ -235,6 +235,16 @@ class CameraPickerViewModel(
         }
     }
 
+    fun rotateCapturedBitmap() {
+        val bitmap = _uiState.value.capturedBitmap ?: return
+        activeJob?.cancel()
+        stopTimer()
+        val rotated = BitmapUtils.rotate90Clockwise(bitmap)
+        activeJob = viewModelScope.launch {
+            analyzeBitmap(rotated)
+        }
+    }
+
     fun rerollFromSamePhoto() {
         val state = _uiState.value
         val result = state.detectionResult ?: return

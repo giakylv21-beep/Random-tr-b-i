@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -326,7 +327,26 @@ fun CameraPickerScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.size(48.dp))
+                            if (bitmap != null && (uiState.phase == PickerPhase.RESULT || uiState.phase == PickerPhase.ERROR)) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = ObsidianNight.copy(alpha = 0.72f),
+                                    border = BorderStroke(1.dp, SlateOutline.copy(alpha = 0.6f))
+                                ) {
+                                    IconButton(
+                                        onClick = viewModel::rotateCapturedBitmap,
+                                        modifier = Modifier.testTag("rotate_photo_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Refresh,
+                                            contentDescription = "Xoay ảnh 90 độ",
+                                            tint = Color.White
+                                        )
+                                    }
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.size(48.dp))
+                            }
                         }
 
                         // Analyzing overlay caption

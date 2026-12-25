@@ -1,7 +1,11 @@
 package com.example.ui.picker
 
 import android.graphics.Bitmap
+import android.graphics.ImageFormat
+import android.hardware.display.DisplayManager
 import android.util.Log
+import android.view.Display
+import android.view.Surface
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
@@ -59,14 +63,29 @@ class CameraCaptureController {
             object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
                     try {
-                        val rawBitmap = image.toBitmap()
-                        val rotation = image.imageInfo.rotationDegrees
-                        val normalized = BitmapUtils.rotateAndMirror(
-                            bitmap = rawBitmap,
-                            rotationDegrees = rotation,
-                            mirrorHorizontal = isFrontCamera
-                        )
-                        onBitmapReady(normalized)
+                        val fallbackRotation = image.imageInfo.rotationDegrees
+                        val normalized = if (image.format == ImageFormat.JPEG && image.planes.isNotEmpty()) {
+                            val buffer = image.planes[0].buffer
+                            val bytes = ByteArray(buffer.remaining())
+                            buffer.get(bytes)
+                            BitmapUtils.decodeCameraJpegWithExif(
+                                bytes = bytes,
+                                fallbackRotationDegrees = fallbackRotation,
+                                mirrorHorizontal = isFrontCamera
+                            )
+                        } else {
+                            val rawBitmap = image.toBitmap()
+                            BitmapUtils.rotateAndMirror(
+                                bitmap = rawBitmap,
+                                rotationDegrees = fallbackRotation,
+                                mirrorHorizontal = isFrontCamera
+                            )
+                        }
+                        if (normalized != null) {
+                            onBitmapReady(normalized)
+                        } else {
+                            onError("Không đọc được ảnh từ camera. Vui lòng thử lại.")
+                        }
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed converting captured frame", e)
                         onError("Không xử lý được khung hình camera. Vui lòng thử lại.")
@@ -120,11 +139,18 @@ fun CameraPreviewView(
         providerFuture.addListener({
             try {
                 val cameraProvider = providerFuture.get()
-                val preview = Preview.Builder().build().also {
-                    it.surfaceProvider = previewView.surfaceProvider
-                }
+                val displayRotation = context.getSystemService(DisplayManager::class.java)
+                    ?.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
+
+                val preview = Preview.Builder()
+                    .setTargetRotation(displayRotation)
+                    .build()
+                    .also {
+                        it.surfaceProvider = previewView.surfaceProvider
+                    }
                 val imageCapture = ImageCapture.Builder()
                     .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                    .setTargetRotation(displayRotation)
                     .build()
 
                 val selector = if (useFrontCamera) {
